@@ -1,0 +1,43 @@
+# QA environment configuration
+# Usage: helm upgrade -n dagster-qa --install dagster dagster/dagster -f values.yaml -f values-qa.yaml
+postgresql:
+  persistence:
+    size: 40Gi  # Vultr minimum block storage size
+
+dagsterWebserver:
+  pathPrefix: "/dagster"
+  readinessProbe:
+    httpGet:
+      path: "/dagster/server_info"
+      port: 80
+    periodSeconds: 20
+    timeoutSeconds: 10
+    successThreshold: 1
+    failureThreshold: 3
+
+dagster-user-deployments:
+  imagePullSecrets:
+    - name: dockerhub-creds
+
+  deployments:
+    - name: "sports-analytics-user-code"
+      image:
+        repository: "jstnck/sports-analytics"
+        tag: "dagster--sports-analytics-v0.2.0"  # Will be overwritten in CI pipeline to use github SHA
+        pullPolicy: Always
+
+      dagsterApiGrpcArgs:
+        - "--python-file"
+        - "/dagster-proj/src/dagster_proj/definitions.py"
+      port: 3030
+
+      env:
+        - name: PYTHONPATH
+          value: /dagster-proj/src
+        - name: MOTHERDUCK_EXTENSION_DISABLE_UPDATE_CHECK
+          value: "1"
+        - name: DESTINATION__MOTHERDUCK__CREDENTIALS__DATABASE
+          value: "sports_analytics_qa"  # QA database
+
+      envSecrets:
+        - name: motherduck-token

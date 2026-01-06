@@ -1,0 +1,49 @@
+[sqlfluff]
+# Use the dbt templater
+templater = dbt
+# Use DuckDB dialect
+dialect = duckdb
+# Exclude compiled dbt files
+exclude_rules = None
+runaway_limit = 10
+max_line_length = 120
+indent_unit = space
+
+[sqlfluff:indentation]
+tab_space_size = 4
+indent_unit = space
+
+[sqlfluff:templater:dbt]
+# Path to your dbt project
+project_dir = .
+# Path to your profiles directory
+profiles_dir = .
+# Target to use from profiles.yml
+target = dev
+
+[sqlfluff:layout:type:comma]
+line_position = trailing
+
+[sqlfluff:rules]
+# Enforce table aliases
+aliasing = explicit
+
+[sqlfluff:rules:capitalisation.keywords]
+# Keywords should be lowercase
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+# Identifiers (table names, column names) should be lowercase
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+# Function names should be lowercase
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+# Literals like TRUE, FALSE, NULL should be lowercase
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+# Data types should be lowercase
+extended_capitalisation_policy = lower

@@ -1,0 +1,173 @@
+# =========================================
+# PYTHON
+# =========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+wheels/
+*.manifest
+*.spec
+MANIFEST
+pip-wheel-metadata/
+pip-log.txt
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+.ipynb_checkpoints/
+.python-version
+
+# =========================================
+# DAGSTER
+# =========================================
+# Local Dagster runs and storage
+dagster_home/
+.dagster/
+.dagster_storage/
+logs/
+storage/
+.tmp/
+.run_history/
+.notebook_storage/
+# Dagit UI build outputs
+dagit_build/
+dagster_logs/
+
+# =========================================
+# DBT
+# =========================================
+target/
+dbt_modules/
+dbt_packages/
+logs/
+dbt.log
+manifest.json
+run_results.json
+
+# =========================================
+# KUBERNETES / DEPLOYMENT
+# =========================================
+.kube/
+*.kubeconfig
+*.kubeconfig.yaml
+charts/*
+!charts/*.yaml
+*.tgz
+.helm/
+.helm-cache/
+.helm-repository/
+rendered-manifests/
+tmp/
+secrets.yaml
+*.secret.yaml
+*.backup
+
+# =========================================
+# DATA & CACHE
+# =========================================
+*.db
+*.sqlite
+*.duckdb
+.cache/
+.cache/*
+__cache__/
+.dlt/
+.dlt_pipeline/
+state.json
+.cache_dir/
+# .parquet/
+# *.parquet
+# *.csv
+*.tsv
+*.jsonl
+data/
+datasets/
+artifacts/
+*.h5
+*.pkl
+
+# =========================================
+# ML & MLFLOW
+# =========================================
+mlruns/
+mlartifacts/
+models/checkpoints/
+*.ckpt
+*.pt
+*.pth
+
+# =========================================
+# NOTEBOOKS & ANALYSIS
+# =========================================
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+*.nbconvert.ipynb
+*.DS_Store
+
+# =========================================
+# IDE / OS FILES
+# =========================================
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+*.bak
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# =========================================
+# MISC / OTHER
+# =========================================
+.env
+.env.*
+*.local
+*.log
+*.tmp
+# *.lock
+*.out
+*.retry
+*.bak
+*.old
+*.orig
+*.crt
+*.key
+*.pem
+notes.txt
+export-md.sh
+
+# Ignore secrets and credentials (enforced)
+secrets/
+credentials/
+config.toml
+config.yaml
+config.json
+
+# =========================================
+# TEST / COVERAGE
+# =========================================
+.coverage
+.coverage.*
+.cache/
+.nox/
+.tox/
+pytest_cache/
+htmlcov/
+.coverage-reports/
+
+# already in its own repo
+# legacy code that has been refactored into dagster
+sports-analytics-pipeline/
+.user.yml

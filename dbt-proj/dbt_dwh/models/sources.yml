@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: raw_espn_teams
+      - name: raw_espn_summary
+      - name: raw_espn_rosters
+      - name: raw_espn_scoreboard
+      - name: raw_espn_season_schedule
+      - name: raw_ml_win_predictions

@@ -1,0 +1,129 @@
+name: project-ci
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  dagster:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.6"
+          enable-cache: true
+
+      - name: Debug - check files
+        run: |
+          echo "Current directory:"
+          pwd
+          echo "Files in root:"
+          ls -la
+          echo "Files in dagster-proj:"
+          ls -la dagster-proj/
+
+      - name: Install the project
+        working-directory: ./dagster-proj
+        run: |
+          echo "Running from:"
+          pwd
+          echo "Files here:"
+          ls -la
+          uv sync --locked --all-extras --dev
+
+      - name: Check Dagster definitions
+        working-directory: ./dagster-proj
+        env:
+          MOTHERDUCK_TOKEN: "1" # Dummy value to bypass checks
+        run: uv run dg check defs
+
+      - name: Run tests
+        working-directory: ./dagster-proj
+        run: uv run pytest tests
+
+      - name: Check for Dockerfile changes
+        uses: dorny/paths-filter@v3
+        id: dockerfile_changes
+        with:
+          filters: |
+            dockerfile:
+              - 'dagster-proj/deploy/Dockerfile'
+              - 'dagster-proj/pyproject.toml'
+              - 'dagster-proj/uv.lock'
+
+      - name: Test Docker build
+        if: steps.dockerfile_changes.outputs.dockerfile == 'true'
+        run: docker build -f dagster-proj/deploy/Dockerfile -t test-image .
+
+  dbt:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.6"
+          enable-cache: true
+
+      - name: Install the project
+        working-directory: ./dbt-proj
+        run: uv sync --locked
+
+      - name: Run dbt parse
+        working-directory: ./dbt-proj/dbt_dwh
+        env:
+          MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+        run: uv run dbt parse
+
+      - name: Run dbt compile
+        working-directory: ./dbt-proj/dbt_dwh
+        env:
+          MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+        run: uv run dbt compile
+
+      - name: Run sqlfluff lint
+        working-directory: ./dbt-proj/dbt_dwh
+        env:
+          MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+        run: uv run sqlfluff lint models/
+
+  ai-ml:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.6"
+          enable-cache: true
+
+      - name: Install the project
+        working-directory: ./ai-ml
+        run: uv sync --locked --all-extras --dev
+
+      - name: Run ruff
+        working-directory: ./ai-ml
+        run: uv run ruff check .
+
+      - name: Run mypy
+        working-directory: ./ai-ml
+        run: uv run mypy .
+
+      - name: Run tests
+        working-directory: ./ai-ml
+        run: uv run pytest tests
+

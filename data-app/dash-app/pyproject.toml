@@ -1,0 +1,14 @@
+[project]
+name = "dash-app"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "dash>=3.3.0",
+    "dash-ag-grid>=32.3.4",
+    "dotenv>=0.9.9",
+    "duckdb>=1.4.3",
+    "polars>=1.36.1",
+    "pyarrow>=22.0.0",
+]

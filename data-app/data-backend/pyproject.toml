@@ -1,0 +1,12 @@
+[project]
+name = "data-backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.4.2",
+    "fastapi>=0.121.3",
+    "uvicorn[standard]>=0.32.1",
+    "pydantic-settings>=2.0.0",
+]

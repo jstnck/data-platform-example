@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: dim_teams
+    description: Team dimension table with team attributes
+    columns:
+      - name: team_uuid
+        description: Primary key - MD5 hash of team_id
+        tests:
+          - unique
+          - not_null
+      - name: team_id
+        description: Natural key - ESPN team ID
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_players
+    description: Player dimension table with player attributes (one row per player)
+    columns:
+      - name: player_uuid
+        description: Primary key - MD5 hash of player_id
+        tests:
+          - unique
+          - not_null
+      - name: player_id
+        description: Natural key - ESPN player ID
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_rosters
+    description: Roster dimension table (player-team-season combinations)
+    columns:
+      - name: roster_uuid
+        description: Primary key - MD5 hash of player_id, team_id, and season_year
+        tests:
+          - unique
+          - not_null
+      - name: player_id
+        description: Foreign key to dim_players
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_players')
+              field: player_id
+      - name: team_id
+        description: Foreign key to dim_teams
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_teams')
+              field: team_id

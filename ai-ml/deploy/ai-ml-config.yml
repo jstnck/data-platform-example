@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ai-ml-config
+  namespace: ml-workloads
+data:
+  MLFLOW_TRACKING_URI: "http://mlflow.mlflow.svc.cluster.local:5000"
+  AWS_DEFAULT_REGION: "ca-central-1"
+  TARGET_DB: "sports_analytics_prod"
+  TEST_SIZE: "0.2"
+  EXPERIMENT_NAME: "game-winner-logit"
+  DATA_VERSION: "data-version-0.1.0"
+  MD_TARGET_TABLE: "raw.raw_ml_predict_game_winner"

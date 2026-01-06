@@ -1,0 +1,320 @@
+version: 2
+
+models:
+  - name: dmt_team_per_game_stats
+    description: Team per-game statistics aggregated across all games
+    columns:
+      - name: team_name
+        tests:
+          - not_null
+      - name: games_played
+        tests:
+          - not_null
+      - name: minutes_played
+        tests:
+          - not_null
+      - name: field_goals_per_game
+        tests:
+          - not_null
+      - name: field_goal_attempts_per_game
+        tests:
+          - not_null
+      - name: field_goal_percentage
+        tests:
+          - not_null
+      - name: three_points_made_per_game
+        tests:
+          - not_null
+      - name: three_points_attempted_per_game
+        tests:
+          - not_null
+      - name: three_point_percentage
+        tests:
+          - not_null
+      - name: two_points_made_per_game
+        tests:
+          - not_null
+      - name: two_points_attempted_per_game
+        tests:
+          - not_null
+      - name: two_point_percentage
+        tests:
+          - not_null
+      - name: free_throws_made_per_game
+        tests:
+          - not_null
+      - name: free_throws_attempted_per_game
+        tests:
+          - not_null
+      - name: free_throw_percentage
+        tests:
+          - not_null
+      - name: offensive_rebounds_per_game
+        tests:
+          - not_null
+      - name: defensive_rebounds_per_game
+        tests:
+          - not_null
+      - name: total_rebounds_per_game
+        tests:
+          - not_null
+      - name: assists_per_game
+        tests:
+          - not_null
+      - name: steals_per_game
+        tests:
+          - not_null
+      - name: blocks_per_game
+        tests:
+          - not_null
+      - name: turnovers_per_game
+        tests:
+          - not_null
+      - name: personal_fouls_per_game
+        tests:
+          - not_null
+      - name: points_per_game
+        tests:
+          - not_null
+
+  - name: dmt_opponent_per_game_stats
+    description: Opponent per-game statistics (defensive stats from team perspective)
+    columns:
+      - name: team_name
+        tests:
+          - not_null
+      - name: games_played
+        tests:
+          - not_null
+      - name: minutes_played
+        tests:
+          - not_null
+      - name: field_goals_per_game
+        tests:
+          - not_null
+      - name: field_goal_attempts_per_game
+        tests:
+          - not_null
+      - name: field_goal_percentage
+        tests:
+          - not_null
+      - name: three_points_made_per_game
+        tests:
+          - not_null
+      - name: three_points_attempted_per_game
+        tests:
+          - not_null
+      - name: three_point_percentage
+        tests:
+          - not_null
+      - name: two_points_made_per_game
+        tests:
+          - not_null
+      - name: two_points_attempted_per_game
+        tests:
+          - not_null
+      - name: two_point_percentage
+        tests:
+          - not_null
+      - name: free_throws_made_per_game
+        tests:
+          - not_null
+      - name: free_throws_attempted_per_game
+        tests:
+          - not_null
+      - name: free_throw_percentage
+        tests:
+          - not_null
+      - name: offensive_rebounds_per_game
+        tests:
+          - not_null
+      - name: defensive_rebounds_per_game
+        tests:
+          - not_null
+      - name: total_rebounds_per_game
+        tests:
+          - not_null
+      - name: assists_per_game
+        tests:
+          - not_null
+      - name: steals_per_game
+        tests:
+          - not_null
+      - name: blocks_per_game
+        tests:
+          - not_null
+      - name: turnovers_per_game
+        tests:
+          - not_null
+      - name: personal_fouls_per_game
+        tests:
+          - not_null
+      - name: points_per_game
+        tests:
+          - not_null
+
+  - name: dmt_team_differential
+    description: Team win-loss records and point differentials
+    columns:
+      - name: team_name
+        tests:
+          - not_null
+      - name: games_played
+        tests:
+          - not_null
+      - name: wins
+        tests:
+          - not_null
+      - name: losses
+        tests:
+          - not_null
+      - name: points_scored
+        tests:
+          - not_null
+      - name: points_against
+        tests:
+          - not_null
+      - name: point_differential
+        tests:
+          - not_null
+
+  - name: dmt_cities
+    description: List of unique cities with NBA teams
+    columns:
+      - name: city
+        tests:
+          - not_null
+
+  - name: dmt_schedule
+    description: Complete game schedule with rest days and game context
+    columns:
+      - name: game_uuid
+        tests:
+          - not_null
+          - unique
+      - name: event_id
+        tests:
+          - not_null
+      - name: season_year
+        tests:
+          - not_null
+      - name: game_date
+        tests:
+          - not_null
+      - name: game_datetime_est
+        tests:
+          - not_null
+      - name: game_time_est
+        tests:
+          - not_null
+      - name: season_type
+        tests:
+          - not_null
+      - name: is_in_season_tournament
+        tests:
+          - not_null
+      - name: game_status
+        tests:
+          - not_null
+      - name: days_until_game
+        tests:
+          - not_null
+      - name: home_team_name
+        tests:
+          - not_null
+      - name: home_team_id
+        tests:
+          - not_null
+      - name: away_team_name
+        tests:
+          - not_null
+      - name: away_team_id
+        tests:
+          - not_null
+      - name: home_game_num
+        tests:
+          - not_null
+      - name: away_game_num
+        tests:
+          - not_null
+      # - name: rest_advantage
+      #   tests:
+      #     - not_null
+      - name: home_back_to_back
+        tests:
+          - not_null
+      - name: away_back_to_back
+        tests:
+          - not_null
+      - name: matchup
+        tests:
+          - not_null
+
+  - name: dmt_feature_win_predict
+    description: Machine learning features for predicting home team wins
+    columns:
+      - name: game_id
+        tests:
+          - not_null
+      - name: game_date
+        tests:
+          - not_null
+      - name: home_team_name
+        tests:
+          - not_null
+      - name: away_team_name
+        tests:
+          - not_null
+      - name: home_3p_diff
+        tests:
+          - not_null
+      - name: home_fta_diff
+        tests:
+          - not_null
+      - name: home_rest_diff
+        tests:
+          - not_null
+      - name: home_win
+        tests:
+          - not_null
+
+  - name: dmt_ml_win_predictions
+    description: Machine learning model predictions for game winners
+    columns:
+      - name: prediction_uuid
+        description: Unique identifier for each prediction
+        tests:
+          - unique
+          - not_null
+      - name: game_date
+        description: Date of the game
+        tests:
+          - not_null
+      - name: home_team_name
+        description: Name of the home team
+        tests:
+          - not_null
+      - name: away_team_name
+        description: Name of the away team
+        tests:
+          - not_null
+      - name: home_win_pred
+        description: Binary prediction (1 = home wins, 0 = away wins)
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+      - name: predicted_winner
+        description: Name of the predicted winning team
+        tests:
+          - not_null
+      - name: predicted_winner_home_away
+        description: Whether the predicted winner is Home or Away
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Home', 'Away']
+      - name: matchup
+        description: Formatted matchup string (Home vs Away)
+        tests:
+          - not_null

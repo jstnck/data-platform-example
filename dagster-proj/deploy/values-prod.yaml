@@ -1,0 +1,136 @@
+# Production environment configuration
+# Usage: helm upgrade -n dagster-prod --install dagster-prod dagster/dagster -f values.yaml -f values-prod.yaml
+
+# Disable built-in PostgreSQL, use external postgres in data namespace
+postgresql:
+  enabled: false
+  postgresqlHost: "postgres.data.svc.cluster.local"
+  postgresqlDatabase: "dagster_prod"
+  postgresqlUsername: "postgres"
+  service:
+    port: 5432
+
+# Disable auto-generation of PostgreSQL secret - we manage it externally
+generatePostgresqlPasswordSecret: false
+
+# External PostgreSQL configuration
+global:
+  postgresqlSecretName: "postgres-secret"
+
+dagsterDaemon:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  envSecrets:
+    - name: slack-token
+
+  runCoordinator:
+    config:
+      queuedRunCoordinator:
+        maxConcurrentRuns: 3  # 2 nodes for runs, 1 for core services
+
+runLauncher:
+  config:
+    k8sRunLauncher:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 384Mi  # Closer to limits so scheduler won't overcommit
+        limits:
+          cpu: 250m
+          memory: 512Mi
+      runK8sConfig:
+        containerConfig:
+          env:
+            - name: AI_ML_IMAGE_TAG
+              value: "latest"  # Will be overwritten in CD pipeline to use github SHA
+          envFrom:
+            - secretRef:
+                name: motherduck-token
+            - secretRef:
+                name: slack-token
+        podSpecConfig:
+          affinity:
+            podAntiAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:  # Required = guaranteed spreading
+                - labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/component: run_worker
+                  topologyKey: kubernetes.io/hostname
+
+dagsterWebserver:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+
+  readinessProbe:
+    httpGet:
+      path: "/dagster/server_info"
+      port: 80
+    initialDelaySeconds: 30
+    periodSeconds: 20
+    timeoutSeconds: 10
+    successThreshold: 1
+    failureThreshold: 3
+
+dagster-user-deployments:
+  imagePullSecrets:
+    - name: dockerhub-creds
+
+  deployments:
+    - name: "sports-analytics-user-code"
+      image:
+        repository: "jstnck/sports-analytics"
+        tag: "dagster--sports-analytics-v0.2.0"  # Will be overwritten in CI pipeline to use github SHA
+        pullPolicy: Always
+
+      dagsterApiGrpcArgs:
+        - "--python-file"
+        - "/dagster-proj/src/dagster_proj/definitions.py"
+      port: 3030
+
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+
+      # Keep user code deployment away from run workers to prevent memory contention
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/component: run_worker
+                topologyKey: kubernetes.io/hostname
+
+      env:
+        - name: PYTHONPATH
+          value: /dagster-proj/src
+        - name: MOTHERDUCK_EXTENSION_DISABLE_UPDATE_CHECK
+          value: "1"
+        - name: DESTINATION__MOTHERDUCK__CREDENTIALS__DATABASE
+          value: "sports_analytics_prod"  # Production database
+        - name: DBT_TARGET
+          value: "prod"  # Use dbt prod target
+        - name: DBT_PROJECT_DIR
+          value: "/dbt-proj/dbt_dwh"  # Production dbt project location
+        - name: AI_ML_IMAGE_TAG
+          value: "latest"  # Will be overwritten in CD pipeline to use github SHA
+
+      envSecrets:
+        - name: motherduck-token
+        - name: slack-token

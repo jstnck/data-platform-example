@@ -1,0 +1,22 @@
+dbt_dwh:
+  target: dev  # default target
+  outputs:
+
+    dev:
+      type: duckdb
+      path: 'md:sports_analytics_dev'
+      token: "{{ env_var('MOTHERDUCK_TOKEN') }}"
+      schema: main
+      threads: 3
+    qa:
+      type: duckdb
+      path: 'md:sports_analytics_qa'
+      token: "{{ env_var('MOTHERDUCK_TOKEN') }}"
+      schema: main
+      threads: 4
+    prod:
+      type: duckdb
+      path: 'md:sports_analytics_prod'
+      token: "{{ env_var('MOTHERDUCK_TOKEN') }}"
+      schema: main
+      threads: 4
